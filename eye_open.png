@@ -1,0 +1,12 @@
+<?php
+$host = "localhost";
+$user = "jwieland";
+$pass = "50613558";       // default for XAMPP
+$db   = "cse442_2026_spring_team_t_db";
+
+$conn = new mysqli($host, $user, $pass, $db);
+
+if ($conn->connect_error) {
+    die("Connection failed: " . $conn->connect_error);
+}
+?>

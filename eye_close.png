@@ -1,0 +1,107 @@
+<?php
+session_start();
+require __DIR__ . "/../db.php";
+
+header("Content-Type: application/json");
+
+if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
+    echo json_encode([
+        "success" => false,
+        "message" => "User is not logged in"
+    ]);
+    exit();
+}
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+
+    if (!isset($_POST['bet_amount']) || !is_numeric($_POST['bet_amount'])) {
+        echo json_encode([
+            "success" => false,
+            "message" => "Invalid bet amount"
+        ]);
+        exit();
+    }
+
+    $bet_amount = (int)$_POST['bet_amount'];
+
+    if ($bet_amount <= 0) {
+        echo json_encode([
+            "success" => false,
+            "message" => "Bet amount must be greater than 0"
+        ]);
+        exit();
+    }
+
+    $user_id = $_SESSION['user_id'];
+
+    // Get current coin amount
+    $stmt = $conn->prepare("SELECT coins FROM users WHERE id = ?");
+    $stmt->bind_param("i", $user_id);
+    $stmt->execute();
+    $result = $stmt->get_result();
+
+    $row = $result->fetch_assoc();
+
+    if (!$row) {
+        echo json_encode([
+            "success" => false,
+            "message" => "User not found"
+        ]);
+        exit();
+    }
+
+    $current_coins = (int)$row['coins'];
+
+    // Check sufficient funds
+    if ($bet_amount > $current_coins) {
+        echo json_encode([
+            "success" => false,
+            "message" => "insufficient funds"
+        ]);
+        exit();
+    }
+
+    // Wheel segments: [segment_name => multiplier]
+    $wheel_segments = [
+        "2x" => 2,
+        "3x" => 3,
+        "0.5x" => 0.5,
+        "5x" => 5,
+        "Bust" => 0,
+        "1x" => 1
+    ];
+
+    // Random segement spin
+    $segment_keys = array_keys($wheel_segments);
+    $winning_segment = $segment_keys[random_int(0, count($segment_keys) - 1)];
+    $multiplier = $wheel_segments[$winning_segment];
+
+    // Calculate payout
+    $payout = (int)floor($bet_amount * $multiplier);
+    $net_gain = $payout - $bet_amount;
+
+    $current_coins += $net_gain;
+
+    // Update coins in database
+    $update_stmt = $conn->prepare("UPDATE users SET coins = ? WHERE id = ?");
+    $update_stmt->bind_param("ii", $current_coins, $user_id);
+    $update_stmt->execute();
+
+    echo json_encode([
+        "success" => true,
+        "segment" => $winning_segment,
+        "multiplier" => $multiplier,
+        "payout" => $payout,
+        "net_gain" => $net_gain,
+        "coins" => $current_coins
+    ]);
+
+    exit();
+}
+
+echo json_encode([
+    "success" => false,
+    "message" => "Invalid request method"
+]);
+exit();
+?>

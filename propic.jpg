@@ -1,0 +1,453 @@
+<?php
+// --- BACKEND DATA SIMULATION ---
+
+// User Data
+$user = [
+    'username' => 'testu',
+    'avatar_url' => 'propic.jpg'
+];
+
+// Array containing the data for the collections
+// Using reliable placeholders from placehold.co to show the "contain" effect
+$collections = [
+    [
+        'icon'       => 'fa-solid fa-star',
+        'icon_bg'    => '#ff1a1a', 
+        'title'      => 'Favorited Games',
+        'subtitle'   => '4 games',
+        'link'=> '?page=favorites',
+        'games'      => [
+            // Example: Image fits inside, background color shows
+            ['name' => '', 'color' => '#1cd111', 'image' => 'games/flip.jpg'],
+            ['name' => '', 'color' => '#a124e8', 'image' => 'games/Dice.jpg'],
+            ['name' => '', 'color' => '#f2a900', 'image' => 'games/wheel.jpg'],
+            ['name' => '', 'color' => '#0d9e29', 'image' => 'games/roulette.jpg'] // Blank image shows color fallback
+        ]
+    ],
+    [
+        'icon'       => 'fa-regular fa-clock',
+        'icon_bg'    => '#8a2be2', 
+        'title'      => 'Frequently Played',
+        'subtitle'   => '880 total plays',
+        'link'=> '?page=freq_played',        
+        'games'      => [
+            ['name' => '', 'color' => '#f2a900', 'image' => 'games/wheel.jpg'],
+            ['name' => '', 'color' => '#0084ff', 'image' => 'games/mines.jpg'],
+            ['name' => '', 'color' => '#ff3b3b', 'image' => 'games/rps.jpg']
+        ]
+    ],
+    [
+        'icon'       => 'fa-solid fa-fire',
+        'icon_bg'    => '#ff6600', 
+        'title'      => 'Popular Games',
+        'subtitle'   => 'Top rated by players',
+        'link'=> '?page=pop_games',
+        'games'      => [
+            ['name' => '', 'color' => '#1cd111', 'image' => 'games/flip.jpg'],
+            ['name' => '', 'color' => '#f2a900', 'image' => 'games/wheel.jpg'],
+            ['name' => '', 'color' => '#a124e8', 'image' => 'games/Dice.jpg']
+        ]
+    ],
+    [
+        'icon'       => 'fa-solid fa-arrow-trend-up',
+        'icon_bg'    => '#ff1a1a', 
+        'title'      => 'Trending',
+        'subtitle'   => '2 games trending now',
+        'link'=> '?page=trending',
+        'games'      => [
+            ['name' => '', 'color' => '#f2a900', 'image' => 'games/wheel.jpg'],
+            ['name' => '', 'color' => '#0d9e29', 'image' => 'games/roulette.jpg']
+        ]
+    ]
+];
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bullseye - Welcome</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- GLOBAL STYLES --- */
+        :root {
+            --bg-dark: #121212;
+            --card-bg: #222222;
+            --accent-red: #eb1414;
+            --text-main: #ffffff;
+            --text-muted: #999999;
+            --border-color: #333333;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle at top center, #4a0000 0%, var(--bg-dark) 40%);
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        /* --- NAVIGATION BAR --- */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+        }
+
+        .nav-left {
+            display: flex;
+            gap: 25px;
+            font-size: 20px;
+            color: var(--text-main);
+        }
+
+        .nav-left i {
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        
+        .nav-left i:hover {
+            color: var(--text-muted);
+        }
+
+        .nav-center .logo-placeholder {
+            font-size: 22px;
+            font-weight: 800;
+            font-style: italic;
+            border-bottom: 2px solid var(--accent-red);
+            text-transform: uppercase;
+        }
+
+        /* Profile & Dropdown Styles */
+        .nav-right {
+            position: relative;
+        }
+
+        .profile-trigger {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 20px;
+            transition: background 0.2s;
+        }
+
+        .profile-trigger:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .username {
+            font-size: 15px;
+            color: var(--text-muted);
+        }
+
+        .avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid transparent;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Dropdown Menu */
+        .profile-dropdown {
+            position: absolute;
+            top: 110%;
+            right: 0;
+            background-color: #2a2a2a;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            width: 200px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            display: none; 
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 100;
+        }
+
+        .profile-dropdown.show {
+            display: flex; 
+        }
+
+        .dropdown-item {
+            padding: 12px 20px;
+            color: var(--text-main);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            transition: background 0.2s;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-item:hover {
+            background-color: #383838;
+        }
+
+        .dropdown-item i {
+            width: 16px;
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        .dropdown-item.logout {
+            color: #ff4a4a;
+        }
+        .dropdown-item.logout i {
+            color: #ff4a4a;
+        }
+
+        /* --- MAIN CONTENT --- */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* --- HERO SECTION --- */
+        .hero-section {
+            text-align: center;
+            margin-bottom: 40px;
+            margin-top: 10px;
+        }
+
+        .hero-title {
+            font-size: 40px;
+            margin: 0;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .hero-subtitle {
+            margin-top: 10px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        /* --- COLLECTIONS CARDS --- */
+        .collections-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .collection-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            cursor: pointer;
+            transition: background 0.2s;
+            position: relative;
+        }
+
+        .collection-card:hover {
+            background-color: #2e2e2e;
+        }
+
+        .card-icon-container {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 22px;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .card-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .card-title-box h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .card-title-box p {
+            margin: 4px 0 0 0;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .chevron {
+            color: var(--text-muted);
+            font-size: 16px;
+            position: absolute;
+            right: 25px;
+            top: 30px;
+        }
+
+        /* --- Game Thumbnails Update --- */
+        .games-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .game-thumb {
+            width: 75px;
+            height: 100px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 9px;
+            font-weight: 800;
+            text-align: center;
+            color: white;
+            box-shadow: inset 0 -12px 15px rgba(0,0,0,0.25);
+            overflow: hidden; 
+            position: relative; 
+        }
+
+        .game-thumb img {
+            width: 100%;
+            height: 100%;
+            /* CHANGE: 'contain' makes the image fit inside the box */
+            object-fit: fill; 
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        .game-thumb span {
+            margin-top: 5px;
+            z-index: 2;
+            position: relative;
+            /* Optional: Add a slight shadow to make text readable over images */
+            text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-left">
+            <i class="fa-solid fa-bars"></i>
+            <i class="fa-regular fa-bell"></i>
+        </div>
+        
+        <div class="nav-center">
+            <div class="logo-placeholder">🎯 BULLSEYE</div>
+        </div>
+        
+        <div class="nav-right">
+            <div class="profile-trigger" id="profileMenuBtn">
+                <span class="username"><?php echo htmlspecialchars($user['username']); ?></span>
+                <div class="avatar">
+                    <img src="<?php echo $user['avatar_url']; ?>" alt="Profile Avatar">
+                </div>
+            </div>
+
+            <div class="profile-dropdown" id="profileDropdown">
+                <a href="?page=profile_page" class="dropdown-item">
+                    <i class="fa-regular fa-user"></i> My Profile
+                </a>
+                <a href="#wallet" class="dropdown-item">
+                    <i class="fa-solid fa-wallet"></i> Wallet
+                </a>
+                <a href="#settings" class="dropdown-item">
+                    <i class="fa-solid fa-gear"></i> Settings
+                </a>
+                <a href="?page=homepage" class="dropdown-item logout">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="hero-section">
+            <h1 class="hero-title">Welcome to<br>Bullseye</h1>
+            <p class="hero-subtitle">Browse collections</p>
+        </div>
+
+        <div class="collections-list">
+            <?php foreach ($collections as $collection): ?>
+                <a href="<?php echo $collection['link']; ?>" class ="collection-link" style="text-decoration: none; color: inherit;">
+                    <div class="collection-card">
+                        <div class="card-icon-container" style="background-color: <?php echo $collection['icon_bg']; ?>;">
+                            <i class="<?php echo $collection['icon']; ?>"></i>
+                        </div>
+
+                        <div class="card-content">
+                            <div class="card-header-row">
+                                <div class="card-title-box">
+                                    <h3><?php echo $collection['title']; ?></h3>
+                                    <p><?php echo $collection['subtitle']; ?></p>
+                                </div>
+                                <i class="fa-solid fa-chevron-right chevron"></i>
+                            </div>
+
+                            <div class="games-row">
+                                <?php foreach ($collection['games'] as $game): ?>
+                                    <div class="game-thumb" style="background-color: <?php echo $game['color']; ?>;">
+
+                                        <?php if (!empty($game['image'])): ?>
+                                            <img src="<?php echo $game['image']; ?>" alt="<?php echo $game['name']; ?>">
+                                        <?php endif; ?>
+                                        
+                                        <span><?php echo $game['name']; ?></span>
+
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+                    </div>
+            <?php endforeach; ?>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const profileBtn = document.getElementById('profileMenuBtn');
+            const dropdown = document.getElementById('profileDropdown');
+
+            profileBtn.addEventListener('click', function(event) {
+                dropdown.classList.toggle('show');
+                event.stopPropagation(); 
+            });
+
+            window.addEventListener('click', function(event) {
+                if (!profileBtn.contains(event.target) && !dropdown.contains(event.target)) {
+                    dropdown.classList.remove('show');
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,322 @@
+<?php
+// --- BACKEND / DATA SIMULATION ---
+
+// In a real app, this data would come from a database (e.g., MySQL)
+$user_data = [
+    'username'      => 'testu',     //Grabbed from MySQL
+    'rank'          => 20,          //To be calculated with MySQL
+    'coins'         => '247,850',   //MySQL
+    'highest_win'   => '15,420',    //MySQL
+    'bets_placed'   => '1,842',     //MySQL
+    'favorite_game' => 'Blackjack', //MySQL
+    'win_rate'      => '68' ,          //To be calculated with MySQL
+    'total_wins'    => '1,253',     // MySQL
+    'total_losses'  => '589',         // MySQL
+    'avatar_url'    => 'propic.jpg' // Placeholder
+];
+
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Player Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- CSS STYLES --- */
+        :root {
+            --bg-dark: #121212;       /* Main background */
+            --card-bg: #1e1e1e;       /* Card background */
+            --accent-red: #e50914;    /* The specific red from image */
+            --text-white: #ffffff;
+            --text-grey: #a0a0a0;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-dark);
+            color: var(--text-white);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            box-sizing: border-box;
+        }
+
+        /* Top Navigation Bar */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            background-color: transparent; /* Seamless with body */
+        }
+
+        .nav-left i {
+            font-size: 20px;
+            margin-right: 20px;
+            cursor: pointer;
+            color: var(--text-white);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .nav-username {
+            font-weight: 500;
+            color: var(--text-grey);
+        }
+
+        .nav-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background-color: #555;
+            overflow: hidden;
+        }
+        
+        .nav-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Main Layout */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Profile Header Section */
+        .profile-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .big-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 4px solid #333;
+            margin: 0 auto 15px;
+            overflow: hidden;
+            background-color: #444;
+        }
+
+        .big-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .rank-badge {
+            background-color: var(--accent-red);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Grid for Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* 2 columns like screenshot */
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .icon-box {
+            background-color: var(--accent-red);
+            width: 32px;
+            height: 32px;
+            border-radius: 6px; /* Slightly rounded corners */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 14px;
+        }
+
+        .card-label {
+            color: var(--text-grey);
+            font-size: 14px;
+        }
+
+        .card-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-left: 2px;
+        }
+
+        /* Win Rate Section (Full Width) */
+        .win-rate-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+
+        .rate-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .rate-title {
+            color: var(--text-grey);
+            font-size: 14px;
+        }
+
+        .rate-percent {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .rate-details {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-grey);
+            margin-bottom: 10px;
+        }
+
+        /* Progress Bar */
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background-color: #333; /* Dark track */
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--accent-red);
+            /* Width is set inline via PHP */
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .stats-grid {
+                grid-template-columns: 1fr; /* Stack vertically on mobile */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-left">
+            <i class="fa-solid fa-bars"></i>
+            <i class="fa-regular fa-bell"></i>
+        </div>
+        <div class="nav-right">
+            <span class="nav-username"><?php echo $user_data['username']; ?></span>
+            <div class="nav-avatar">
+                <img src="<?php echo $user_data['avatar_url']; ?>" alt="Avatar">
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        
+        <div class="profile-header">
+            <div class="big-avatar">
+                 <img src="http://localhost/CSE442/propic.jpg" alt="Profile">
+            </div>
+            <div class="rank-badge">
+                <i class="fa-solid fa-trophy"></i>
+                Player Rank #<?php echo $user_data['rank']; ?>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            
+            <div class="card">
+                <div class="card-header">
+                    <div class="icon-box">
+                        <i class="fa-solid fa-coins"></i>
+                    </div>
+                    <span class="card-label">Coins</span>
+                </div>
+                <div class="card-value"><?php echo $user_data['coins']; ?></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="icon-box">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                    <span class="card-label">Highest Win</span>
+                </div>
+                <div class="card-value"><?php echo $user_data['highest_win']; ?></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="icon-box">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <span class="card-label">Bets Placed</span>
+                </div>
+                <div class="card-value"><?php echo $user_data['bets_placed']; ?></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="icon-box">
+                        <i class="fa-solid fa-gamepad"></i>
+                    </div>
+                    <span class="card-label">Favorite Game</span>
+                </div>
+                <div class="card-value"><?php echo $user_data['favorite_game']; ?></div>
+            </div>
+
+        </div>
+
+        <div class="win-rate-card">
+            <div class="rate-header">
+                <span class="rate-title">Win Rate</span>
+                <span class="rate-percent"><?php echo $user_data['win_rate']; ?>%</span>
+            </div>
+            
+            <div class="rate-details">
+                <span>Wins: <?php echo $user_data['total_wins']; ?></span>
+                <span>Losses: <?php echo $user_data['total_losses']; ?></span>
+            </div>
+
+            <div class="progress-track">
+                <div class="progress-fill" style="width: <?php echo $user_data['win_rate']; ?>%;"></div>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>
